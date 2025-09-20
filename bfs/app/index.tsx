@@ -35,26 +35,105 @@ const IMAGE_STYLE: ImageStyle = {
   width: 76,
 };
 
+interface resource {
+  name: string;
+  quantity: number;
+  speedMultiplier: number;
+}
+
+interface workForce {
+  name: string,
+  quantity: number,
+  resource: string,
+}
+
+interface user {
+  name: string;
+  employees: workForce[];
+  resources: resource[];
+}
+
+const data: user =
+  {
+    name: 'John',
+    employees: [
+      { name: 'Lumberjack', quantity: 0, resource: 'Wood' },
+      { name: 'Miner', quantity: 0, resource: 'Stone' },
+    ],
+    resources: [
+      { name: 'Wood', quantity: 0, speedMultiplier: 1 },
+      { name: 'Stone', quantity: 0, speedMultiplier: 1 },
+    ],
+  }
+
+
 export default function Screen() {
-  const [numClicks, setNumClicks] = React.useState(0);
+  const [user, setUser] = React.useState(data);
   const { colorScheme } = useColorScheme();
 
-  const handleClick = () => {
-    setNumClicks(numClicks + 1);
-    if (numClicks === 30) {
-      alert('You clicked me 5 times!');
-    }
+  React.useEffect(() => {
+    setTimeout(() => {
+  console.log("chopping wood");
+}, 1 * user.resources[0].speedMultiplier);
+  setUser({
+    ...user,
+    resources: user.resources.map(res => 
+      res.name === "Wood"
+        ? { ...res, quantity: res.quantity + 1 } // update existing
+        : res // leave others untouched
+    ),
+  });
+  }, [user]);
+
+  const handleClickResourceClick = (name: string) => {
+    setUser({
+      ...user,
+      resources: user.resources.map(res => 
+        res.name === name
+          ? { ...res, quantity: res.quantity + 1 } // update existing
+          : res // leave others untouched
+      ),
+    })
   };
 
+
+
+const handlePurchase = (employeeType: string, resourceType: string) => {
+  // update employee quantity
+  setUser({
+    ...user,
+    employees: user.employees.map(emp => 
+      emp.name === employeeType 
+        ? { ...emp, quantity: emp.quantity + 1 } // update existing
+        : emp // leave others untouched
+    ),
+  });
+  // update resource speed multiplier
+  setUser({
+    ...user,
+    resources: user.resources.map(res => 
+      res.name === resourceType 
+        ? { ...res, speedMultiplier: res.speedMultiplier - .1 } // update existing
+        : res // leave others untouched
+    ),
+  });
+};
 
   return (
     <>
       <Stack.Screen options={SCREEN_OPTIONS[colorScheme ?? 'light']} />
       <View className="flex-1 items-center justify-center gap-8 p-4">
-        <Button onPress={handleClick}>
-          <Text>Click me</Text>
+        <Text>You have {user.resources[0].quantity} wood and {user.resources[1].quantity} stone</Text>
+        <Button onPress={() => handleClickResourceClick('Wood')}>
+          <Text>Chop wood</Text>
         </Button>
-        <Text>You clicked me {numClicks} times</Text>
+        <View>
+          <Button onPress={() => handlePurchase('Lumberjack', "Wood")} disabled={user.resources[0].quantity < 1}>
+            <View className="flex-row items-center gap-2">
+              <Text>Hire lumberjack {user.employees[0].quantity}</Text>
+            </View>
+          </Button>
+        </View>
       </View>
     </>
   );
